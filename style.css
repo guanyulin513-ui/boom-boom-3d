@@ -1,0 +1,348 @@
+:root {
+  --bg: #0d1118;
+  --panel: rgba(16, 22, 30, 0.88);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --text: #eef4ff;
+  --muted: #aab6cb;
+  --accent: #ffb54a;
+  --danger: #ff697d;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1118;
+  color: var(--text);
+  font-family:
+    "Segoe UI",
+    "PingFang TC",
+    "Noto Sans TC",
+    "Microsoft JhengHei",
+    sans-serif;
+  touch-action: none;
+}
+
+body {
+  display: flex;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: linear-gradient(180deg, #89c9ff 0%, #d9f2ff 62%, #eef9ff 100%);
+}
+
+.overlay,
+.modal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.overlay {
+  background: rgba(7, 10, 15, 0.7);
+}
+
+.modal {
+  background: rgba(5, 8, 12, 0.68);
+  z-index: 30;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.visible {
+  display: flex;
+}
+
+.panel {
+  width: min(92vw, 520px);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 22px;
+  padding: 22px 18px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.panel h1,
+.panel h2 {
+  margin: 0 0 12px;
+}
+
+.panel p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.menu-panel {
+  text-align: center;
+}
+
+.menu-group {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+select,
+button {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+}
+
+select {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+}
+
+button {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--panel-border);
+}
+
+button.primary {
+  background: linear-gradient(180deg, #ffc860, #ff9e2e);
+  color: #2c1806;
+  font-weight: 800;
+}
+
+button.danger {
+  background: rgba(255, 105, 125, 0.15);
+  border-color: rgba(255, 105, 125, 0.35);
+}
+
+.menu-buttons {
+  display: grid;
+  gap: 10px;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#topBar {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-width: 92px;
+  background: rgba(16, 22, 30, 0.8);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: var(--shadow);
+}
+
+.chip span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.chip strong {
+  font-size: 16px;
+}
+
+#rightButtons {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+#rightButtons button,
+#bottomBar button,
+#leftControls button {
+  box-shadow: var(--shadow);
+}
+
+#leftControls {
+  position: absolute;
+  left: 14px;
+  bottom: 18px;
+  width: 168px;
+  pointer-events: auto;
+}
+
+.control-panel {
+  background: rgba(16, 22, 30, 0.82);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+.control-title {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.move-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.move-grid button {
+  min-height: 48px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+#bottomBar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 210px));
+  display: grid;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+#ammoBar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ammo-card {
+  min-width: 112px;
+  background: rgba(16, 22, 30, 0.82);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+
+.ammo-card.active {
+  border-color: rgba(255, 200, 96, 0.7);
+  box-shadow: 0 0 0 2px rgba(255, 200, 96, 0.2), var(--shadow);
+}
+
+.ammo-card .name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ammo-card .count {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.ammo-card.locked {
+  opacity: 0.45;
+}
+
+#actionRow {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+#hintText {
+  background: rgba(16, 22, 30, 0.82);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: center;
+  color: var(--muted);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.modal-panel {
+  width: min(92vw, 720px);
+  max-height: 82vh;
+  overflow: auto;
+}
+
+.guide-item {
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.guide-item h3 {
+  margin: 0 0 8px;
+}
+
+.guide-item p {
+  margin: 4px 0;
+}
+
+#messageToast {
+  position: absolute;
+  left: 50%;
+  top: 86px;
+  transform: translateX(-50%);
+  background: rgba(16, 22, 30, 0.92);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 10px 16px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 40;
+}
+
+#messageToast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 900px) {
+  #bottomBar {
+    width: min(100vw - 190px, 600px);
+  }
+
+  .ammo-card {
+    min-width: 96px;
+  }
+}
