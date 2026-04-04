@@ -1,11 +1,8 @@
 :root {
-  --bg: #0d1118;
   --panel: rgba(16, 22, 30, 0.88);
   --panel-border: rgba(255, 255, 255, 0.12);
   --text: #eef4ff;
   --muted: #aab6cb;
-  --accent: #ffb54a;
-  --danger: #ff697d;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
 }
 
@@ -15,8 +12,7 @@
   user-select: none;
 }
 
-html,
-body {
+html, body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -328,8 +324,7 @@ button.danger {
   height: 190px;
   margin: 0 auto;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 35%, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
   border: 1px solid rgba(255,255,255,0.16);
   overflow: hidden;
 }
@@ -342,7 +337,6 @@ button.danger {
   top: 74px;
   border-radius: 50%;
   border: 2px solid rgba(255, 196, 96, 0.85);
-  box-shadow: 0 0 0 999px rgba(255,255,255,0.01) inset;
 }
 
 .modal-panel {
