@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
   />
   <title>崩崩樂園 3D</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div id="app">
@@ -24,8 +24,8 @@
       <div class="panel menu-panel">
         <h1>崩崩樂園 3D</h1>
         <p>
-          拖曳右下瞄準區來調整角度與力道，放開就發射。<br />
-          左下搖桿移動炮台，右側按鈕可重設視角並聚焦目標。
+          左下搖桿移動炮台。<br />
+          右下拖曳瞄準區，放開就發射。
         </p>
 
         <div class="menu-group">
@@ -85,7 +85,7 @@
         </div>
 
         <div id="hintText">
-          右下圓盤拖曳瞄準並蓄力，放開發射。右側「看目標」可直接把鏡頭拉回主建築。
+          右下圓盤拖曳瞄準，放開發射。右側「看目標」可直接聚焦主建築。
         </div>
       </div>
 
@@ -120,6 +120,7 @@
     <div id="messageToast"></div>
   </div>
 
-  <script type="module" src="main.js?v=3"></script>
+  <script src="https://unpkg.com/three@0.165.0/build/three.min.js"></script>
+  <script src="main.js?v=4"></script>
 </body>
 </html>
