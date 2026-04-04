@@ -33,10 +33,6 @@ body {
   touch-action: none;
 }
 
-body {
-  display: flex;
-}
-
 #app {
   position: relative;
   width: 100vw;
@@ -79,7 +75,7 @@ body {
 }
 
 .panel {
-  width: min(92vw, 520px);
+  width: min(92vw, 560px);
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 22px;
@@ -164,8 +160,8 @@ button.danger {
 }
 
 .chip {
-  min-width: 92px;
-  background: rgba(16, 22, 30, 0.8);
+  min-width: 108px;
+  background: rgba(16, 22, 30, 0.82);
   border: 1px solid var(--panel-border);
   border-radius: 14px;
   padding: 8px 10px;
@@ -183,6 +179,19 @@ button.danger {
   font-size: 16px;
 }
 
+#targetBanner {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  background: rgba(255, 180, 74, 0.18);
+  border: 1px solid rgba(255, 180, 74, 0.42);
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+
 #rightButtons {
   position: absolute;
   right: 14px;
@@ -192,17 +201,11 @@ button.danger {
   pointer-events: auto;
 }
 
-#rightButtons button,
-#bottomBar button,
-#leftControls button {
-  box-shadow: var(--shadow);
-}
-
 #leftControls {
   position: absolute;
   left: 14px;
   bottom: 18px;
-  width: 168px;
+  width: 190px;
   pointer-events: auto;
 }
 
@@ -220,16 +223,31 @@ button.danger {
   margin-bottom: 8px;
 }
 
-.move-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+#joystickWrap {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto;
 }
 
-.move-grid button {
-  min-height: 48px;
-  font-size: 20px;
-  font-weight: 800;
+#joystickBase {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
+#joystickKnob {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  left: 45px;
+  top: 45px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: var(--shadow);
 }
 
 #bottomBar {
@@ -237,7 +255,7 @@ button.danger {
   left: 50%;
   bottom: 14px;
   transform: translateX(-50%);
-  width: min(760px, calc(100vw - 210px));
+  width: min(700px, calc(100vw - 440px));
   display: grid;
   gap: 10px;
   pointer-events: auto;
@@ -296,6 +314,37 @@ button.danger {
   font-size: 13px;
 }
 
+#aimPanel {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  width: 220px;
+  pointer-events: auto;
+}
+
+#aimPad {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.16);
+  overflow: hidden;
+}
+
+#aimReticle {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  left: 74px;
+  top: 74px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 196, 96, 0.85);
+  box-shadow: 0 0 0 999px rgba(255,255,255,0.01) inset;
+}
+
 .modal-panel {
   width: min(92vw, 720px);
   max-height: 82vh;
@@ -321,7 +370,7 @@ button.danger {
 #messageToast {
   position: absolute;
   left: 50%;
-  top: 86px;
+  top: 76px;
   transform: translateX(-50%);
   background: rgba(16, 22, 30, 0.92);
   border: 1px solid var(--panel-border);
@@ -330,7 +379,7 @@ button.danger {
   box-shadow: var(--shadow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease;
   z-index: 40;
 }
 
@@ -338,12 +387,8 @@ button.danger {
   opacity: 1;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   #bottomBar {
-    width: min(100vw - 190px, 600px);
-  }
-
-  .ammo-card {
-    min-width: 96px;
+    width: min(560px, calc(100vw - 420px));
   }
 }
