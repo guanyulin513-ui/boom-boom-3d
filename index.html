@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
   />
   <title>崩崩樂園 3D</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div id="app">
@@ -24,8 +24,8 @@
       <div class="panel menu-panel">
         <h1>崩崩樂園 3D</h1>
         <p>
-          3D 建築破壞策略遊戲。<br />
-          觀察建築材質與弱點，選對彈種，一擊拆掉關鍵區域。
+          拖曳右下瞄準區來調整角度與力道，放開就發射。<br />
+          左下搖桿移動炮台，右側按鈕可重設視角並聚焦目標。
         </p>
 
         <div class="menu-group">
@@ -48,29 +48,31 @@
 
     <div id="hud">
       <div id="topBar">
-        <div class="chip"><span>關卡</span><strong id="levelText">1</strong></div>
+        <div class="chip"><span>關卡</span><strong id="levelText">1/30</strong></div>
         <div class="chip"><span>難度</span><strong id="difficultyText">普通</strong></div>
         <div class="chip"><span>目標</span><strong id="goalText">85%</strong></div>
         <div class="chip"><span>摧毀率</span><strong id="destroyText">0%</strong></div>
       </div>
+
+      <div id="targetBanner">主目標：前方建築</div>
 
       <div id="rightButtons">
         <button id="pauseBtn">暫停</button>
         <button id="resetBtn">重置關卡</button>
         <button id="focusTurretBtn">回到炮台</button>
         <button id="focusTargetBtn">看目標</button>
+        <button id="resetCameraBtn">重設視角</button>
+        <button id="zoomInBtn">放大</button>
+        <button id="zoomOutBtn">縮小</button>
         <button id="musicBtn">音樂：開</button>
         <button id="sfxBtn">音效：開</button>
       </div>
 
       <div id="leftControls" class="control-panel">
         <div class="control-title">炮台移動</div>
-        <div class="move-grid">
-          <button data-move="up">▲</button>
-          <div></div>
-          <button data-move="left">◀</button>
-          <button data-move="down">▼</button>
-          <button data-move="right">▶</button>
+        <div id="joystickWrap">
+          <div id="joystickBase"></div>
+          <div id="joystickKnob"></div>
         </div>
       </div>
 
@@ -78,13 +80,19 @@
         <div id="ammoBar"></div>
 
         <div id="actionRow">
-          <button id="fireBtn" class="primary">發射</button>
           <button id="bulletGuideBtn">子彈介紹</button>
           <button id="helpBtn">操作說明</button>
         </div>
 
         <div id="hintText">
-          單指拖曳空白區平移視角，雙指縮放。右側按鈕可回到炮台或目標建築。
+          右下圓盤拖曳瞄準並蓄力，放開發射。右側「看目標」可直接把鏡頭拉回主建築。
+        </div>
+      </div>
+
+      <div id="aimPanel" class="control-panel">
+        <div class="control-title">拖曳瞄準，放開發射</div>
+        <div id="aimPad">
+          <div id="aimReticle"></div>
         </div>
       </div>
     </div>
@@ -112,6 +120,6 @@
     <div id="messageToast"></div>
   </div>
 
-  <script type="module" src="main.js?v=2"></script>
+  <script type="module" src="main.js?v=3"></script>
 </body>
 </html>
