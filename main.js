@@ -2,9 +2,7 @@ import * as THREE from "https://unpkg.com/three@0.165.0/build/three.module.js";
 
 const SAVE_KEY = "boomLand3D_save_v1";
 
-const app = document.getElementById("app");
 const canvas = document.getElementById("gameCanvas");
-
 const rotateOverlay = document.getElementById("rotateOverlay");
 const menuOverlay = document.getElementById("menuOverlay");
 const bulletGuideModal = document.getElementById("bulletGuideModal");
@@ -41,15 +39,10 @@ const backToMenuBtn = document.getElementById("backToMenuBtn");
 
 const bulletGuideContent = document.getElementById("bulletGuideContent");
 const messageToast = document.getElementById("messageToast");
-
 const moveButtons = [...document.querySelectorAll("[data-move]")];
 
 const GOAL_RATIO = 0.85;
 const LEVEL_COUNT = 30;
-const QUALITY = {
-  shadowMapSize: 1024,
-  particleLimit: 240
-};
 
 const difficulties = {
   easy: {
@@ -76,69 +69,15 @@ const difficulties = {
 };
 
 const materialDefs = {
-  concrete: {
-    label: "混凝土",
-    color: 0xbfc4ca,
-    hp: 190,
-    weakness: { pierce: 1.8, normal: 1.0, blast: 0.85, shock: 1.15 },
-    debrisColor: 0xd8dde4
-  },
-  glass: {
-    label: "玻璃",
-    color: 0x9de4ff,
-    hp: 72,
-    weakness: { blast: 2.2, normal: 1.2, pierce: 1.6, shock: 1.3 },
-    debrisColor: 0xe2fbff
-  },
-  stone: {
-    label: "石頭",
-    color: 0xa6a29d,
-    hp: 200,
-    weakness: { shock: 1.7, blast: 1.0, normal: 0.95, pierce: 1.1 },
-    debrisColor: 0xc6c1b8
-  },
-  tile: {
-    label: "磁磚",
-    color: 0xd9d2c4,
-    hp: 80,
-    weakness: { blast: 1.7, normal: 1.2, pierce: 1.1, shock: 1.15 },
-    debrisColor: 0xf0e5d4
-  },
-  brick: {
-    label: "磚牆",
-    color: 0xc66d54,
-    hp: 120,
-    weakness: { blast: 1.4, shock: 1.2, normal: 1.0, pierce: 1.1 },
-    debrisColor: 0xe2a38f
-  },
-  wood: {
-    label: "木材",
-    color: 0x9a6c39,
-    hp: 90,
-    weakness: { blast: 1.35, normal: 1.1, pierce: 1.0, shock: 1.0 },
-    debrisColor: 0xc28f57
-  },
-  roofTile: {
-    label: "瓦片",
-    color: 0x7a3e31,
-    hp: 65,
-    weakness: { blast: 2.0, normal: 1.25, pierce: 0.9, shock: 1.0 },
-    debrisColor: 0xa55f4d
-  },
-  metal: {
-    label: "金屬",
-    color: 0x7f8b95,
-    hp: 150,
-    weakness: { pierce: 1.5, shock: 1.0, blast: 0.8, normal: 0.9 },
-    debrisColor: 0xbfc8d1
-  },
-  rubble: {
-    label: "瓦礫",
-    color: 0x948a7f,
-    hp: 48,
-    weakness: { blast: 1.6, normal: 1.3, pierce: 1.1, shock: 1.1 },
-    debrisColor: 0xb7aa9b
-  }
+  concrete: { label: "混凝土", color: 0xbfc4ca, hp: 190, weakness: { pierce: 1.8, normal: 1.0, blast: 0.85, shock: 1.15 }, debrisColor: 0xd8dde4 },
+  glass: { label: "玻璃", color: 0x9de4ff, hp: 72, weakness: { blast: 2.2, normal: 1.2, pierce: 1.6, shock: 1.3 }, debrisColor: 0xe2fbff },
+  stone: { label: "石頭", color: 0xa6a29d, hp: 200, weakness: { shock: 1.7, blast: 1.0, normal: 0.95, pierce: 1.1 }, debrisColor: 0xc6c1b8 },
+  tile: { label: "磁磚", color: 0xd9d2c4, hp: 80, weakness: { blast: 1.7, normal: 1.2, pierce: 1.1, shock: 1.15 }, debrisColor: 0xf0e5d4 },
+  brick: { label: "磚牆", color: 0xc66d54, hp: 120, weakness: { blast: 1.4, shock: 1.2, normal: 1.0, pierce: 1.1 }, debrisColor: 0xe2a38f },
+  wood: { label: "木材", color: 0x9a6c39, hp: 90, weakness: { blast: 1.35, normal: 1.1, pierce: 1.0, shock: 1.0 }, debrisColor: 0xc28f57 },
+  roofTile: { label: "瓦片", color: 0x7a3e31, hp: 65, weakness: { blast: 2.0, normal: 1.25, pierce: 0.9, shock: 1.0 }, debrisColor: 0xa55f4d },
+  metal: { label: "金屬", color: 0x7f8b95, hp: 150, weakness: { pierce: 1.5, shock: 1.0, blast: 0.8, normal: 0.9 }, debrisColor: 0xbfc8d1 },
+  rubble: { label: "瓦礫", color: 0x948a7f, hp: 48, weakness: { blast: 1.6, normal: 1.3, pierce: 1.1, shock: 1.1 }, debrisColor: 0xb7aa9b }
 };
 
 const ammoDefs = {
@@ -188,12 +127,6 @@ const ammoDefs = {
   }
 };
 
-const difficultyRuleLabel = {
-  full: "弱點直接提示",
-  soft: "低配弱點提示",
-  none: "無提示"
-};
-
 let renderer, scene, camera, clock;
 let terrain;
 let turret = null;
@@ -202,6 +135,9 @@ let debrisParticles = [];
 let buildings = [];
 let weakpointMarkers = [];
 let dragState = null;
+let updateCameraController = () => {};
+let focusOnTurret = () => {};
+let focusOnBuildings = () => {};
 
 let audioCtx = null;
 let musicGain = null;
@@ -224,7 +160,6 @@ const state = {
   ammoLoadout: {},
   suggestedAmmo: [],
   lastSavedFocus: "turret",
-  cameraMode: "free",
   moveIntent: { x: 0, z: 0 }
 };
 
@@ -250,18 +185,9 @@ function loadSave() {
     return {
       ...defaultSave(),
       ...parsed,
-      settings: {
-        ...defaultSave().settings,
-        ...(parsed.settings || {})
-      },
-      unlockedLevels: {
-        ...defaultSave().unlockedLevels,
-        ...(parsed.unlockedLevels || {})
-      },
-      bestProgress: {
-        ...defaultSave().bestProgress,
-        ...(parsed.bestProgress || {})
-      },
+      settings: { ...defaultSave().settings, ...(parsed.settings || {}) },
+      unlockedLevels: { ...defaultSave().unlockedLevels, ...(parsed.unlockedLevels || {}) },
+      bestProgress: { ...defaultSave().bestProgress, ...(parsed.bestProgress || {}) },
       unlockedAmmo: Array.isArray(parsed.unlockedAmmo) ? parsed.unlockedAmmo : ["normal"]
     };
   } catch {
@@ -275,6 +201,15 @@ function persistSave() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
 }
 
+function syncSettingsFromSave() {
+  state.musicOn = saveData.settings.musicOn;
+  state.sfxOn = saveData.settings.sfxOn;
+  state.difficulty = saveData.settings.difficulty;
+  state.unlockedAmmo = [...saveData.unlockedAmmo];
+  difficultySelect.value = state.difficulty;
+  updateAudioButtonText();
+}
+
 function clearSave() {
   saveData = defaultSave();
   persistSave();
@@ -282,30 +217,23 @@ function clearSave() {
   showToast("已清除本機資料");
 }
 
-function syncSettingsFromSave() {
-  state.musicOn = saveData.settings.musicOn;
-  state.sfxOn = saveData.settings.sfxOn;
-  state.difficulty = saveData.settings.difficulty;
-  difficultySelect.value = state.difficulty;
-  state.unlockedAmmo = [...saveData.unlockedAmmo];
-  updateAudioButtonText();
-}
-
 function saveProgressOnWin() {
   const diff = state.difficulty;
   saveData.bestProgress[diff] = Math.max(saveData.bestProgress[diff], state.level + 1);
   saveData.unlockedLevels[diff] = Math.max(saveData.unlockedLevels[diff], Math.min(LEVEL_COUNT, state.level + 1));
-
   Object.entries(ammoDefs).forEach(([key, ammo]) => {
     if (state.level >= ammo.unlockLevel && !saveData.unlockedAmmo.includes(key)) {
       saveData.unlockedAmmo.push(key);
-      showToast(`解鎖新子彈：${ammo.label}`);
     }
   });
-
   saveData.settings.difficulty = state.difficulty;
   persistSave();
   syncSettingsFromSave();
+}
+
+function updateOrientationGate() {
+  const landscape = window.innerWidth > window.innerHeight;
+  rotateOverlay.classList.toggle("visible", !landscape);
 }
 
 function initThree() {
@@ -334,7 +262,7 @@ function initThree() {
   const dir = new THREE.DirectionalLight(0xffffff, 1.15);
   dir.position.set(24, 36, 18);
   dir.castShadow = true;
-  dir.shadow.mapSize.set(QUALITY.shadowMapSize, QUALITY.shadowMapSize);
+  dir.shadow.mapSize.set(1024, 1024);
   dir.shadow.camera.left = -60;
   dir.shadow.camera.right = 60;
   dir.shadow.camera.top = 60;
@@ -342,11 +270,7 @@ function initThree() {
   scene.add(dir);
 
   const groundGeo = new THREE.PlaneGeometry(240, 240);
-  const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x88c76f,
-    roughness: 0.95,
-    metalness: 0.02
-  });
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x88c76f, roughness: 0.95, metalness: 0.02 });
   terrain = new THREE.Mesh(groundGeo, groundMat);
   terrain.rotation.x = -Math.PI / 2;
   terrain.receiveShadow = true;
@@ -355,7 +279,6 @@ function initThree() {
   addScenery();
   createTurret();
   setupGestureHandlers();
-  syncSettingsFromSave();
   updateBulletGuide();
   updateHUD();
   animate();
@@ -424,45 +347,12 @@ function createTurret() {
 function resetSceneDynamic() {
   projectiles.forEach(p => scene.remove(p.mesh));
   projectiles = [];
-
   debrisParticles.forEach(p => scene.remove(p.mesh));
   debrisParticles = [];
-
   buildings.forEach(b => scene.remove(b.group));
   buildings = [];
-
   weakpointMarkers.forEach(m => scene.remove(m));
   weakpointMarkers = [];
-}
-
-function createLevel(level, difficultyKey) {
-  resetSceneDynamic();
-
-  state.level = level;
-  state.difficulty = difficultyKey;
-  state.destroyRatio = 0;
-  state.selectedAmmo = "normal";
-  state.lastSavedFocus = "turret";
-  state.cameraMode = "free";
-
-  const diff = difficulties[difficultyKey];
-  const levelData = makeLevelData(level);
-
-  state.suggestedAmmo = levelData.suggestedAmmo;
-  state.ammoLoadout = buildAmmoLoadout(levelData, diff);
-  if (!state.ammoLoadout[state.selectedAmmo] || state.ammoLoadout[state.selectedAmmo] <= 0) {
-    const nextAvailable = Object.keys(state.ammoLoadout).find(
-      k => state.ammoLoadout[k] > 0 && state.unlockedAmmo.includes(k)
-    );
-    if (nextAvailable) state.selectedAmmo = nextAvailable;
-  }
-
-  buildLevelBuildings(levelData, diff);
-  recalcDestroyRatio();
-  updateHUD();
-  updateAmmoBar();
-  updateWeakpointVisibility();
-  focusOnTurret(true);
 }
 
 function makeLevelData(level) {
@@ -480,10 +370,7 @@ function makeLevelData(level) {
   ];
 
   const buildingCount = level <= 4 ? 1 : level <= 10 ? 2 : level <= 18 ? 3 : 4;
-  const baseX = 12;
-  const spacing = 12;
   const buildingTypes = [];
-
   for (let i = 0; i < buildingCount; i++) {
     buildingTypes.push(templates[(level + i) % templates.length]);
   }
@@ -496,11 +383,8 @@ function makeLevelData(level) {
       : { mode: "free" };
 
   return {
-    id: `level_${String(level).padStart(3, "0")}`,
     goal: GOAL_RATIO,
     buildingTypes,
-    spacing,
-    baseX,
     ammoRule,
     suggestedAmmo:
       level < 5 ? ["normal"] :
@@ -540,15 +424,43 @@ function buildAmmoLoadout(levelData, diff) {
   return loadout;
 }
 
-function buildLevelBuildings(levelData, diff) {
-  let cursorX = 10;
+function createLevel(level, difficultyKey) {
+  resetSceneDynamic();
 
+  state.level = level;
+  state.difficulty = difficultyKey;
+  state.selectedAmmo = "normal";
+  state.destroyRatio = 0;
+  state.lastSavedFocus = "turret";
+
+  const diff = difficulties[difficultyKey];
+  const levelData = makeLevelData(level);
+
+  state.suggestedAmmo = levelData.suggestedAmmo;
+  state.ammoLoadout = buildAmmoLoadout(levelData, diff);
+
+  if (!state.ammoLoadout[state.selectedAmmo] || state.ammoLoadout[state.selectedAmmo] <= 0) {
+    const nextAvailable = Object.keys(state.ammoLoadout).find(
+      k => state.ammoLoadout[k] > 0 && state.unlockedAmmo.includes(k)
+    );
+    if (nextAvailable) state.selectedAmmo = nextAvailable;
+  }
+
+  buildLevelBuildings(levelData, diff);
+  recalcDestroyRatio();
+  updateHUD();
+  updateAmmoBar();
+  updateWeakpointVisibility();
+  focusOnTurret(true);
+}
+
+function buildLevelBuildings(levelData, diff) {
   levelData.buildingTypes.forEach((type, index) => {
-    const x = cursorX + index * levelData.spacing;
+    const x = 10 + index * 12;
     const z = 0;
-    const group = buildBuildingTemplate(type, state.level, diff, x, z);
-    buildings.push(group);
-    scene.add(group.group);
+    const building = buildBuildingTemplate(type, state.level, diff, x, z);
+    buildings.push(building);
+    scene.add(building.group);
   });
 }
 
@@ -610,11 +522,7 @@ function buildBuildingTemplate(type, level, diff, x, z) {
   return building;
 }
 
-function createChunk(building, {
-  x, y, z, w, h, d,
-  material = "concrete",
-  weakpoint = false
-}) {
+function createChunk(building, { x, y, z, w, h, d, material = "concrete", weakpoint = false }) {
   const matDef = materialDefs[material];
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
@@ -626,6 +534,7 @@ function createChunk(building, {
       opacity: material === "glass" ? 0.72 : 1
     })
   );
+
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -638,8 +547,7 @@ function createChunk(building, {
     weakpoint,
     hp,
     maxHp: hp,
-    destroyed: false,
-    voxelized: false
+    destroyed: false
   };
 
   building.chunks.push(chunk);
@@ -662,21 +570,18 @@ function createChunk(building, {
   return chunk;
 }
 
-/* 建築模板 */
 function createModernOffice(building, floors, widthUnits, materials) {
   const w = widthUnits;
   const d = 4;
-
   for (let f = 0; f < floors; f++) {
     for (let i = 0; i < w; i++) {
       const edge = i === 0 || i === w - 1;
+
       createChunk(building, {
         x: i - (w - 1) / 2,
         y: 0.6 + f * 1.2,
         z: -d / 2,
-        w: 0.95,
-        h: 1.1,
-        d: 0.9,
+        w: 0.95, h: 1.1, d: 0.9,
         material: edge ? materials[0] : materials[1],
         weakpoint: f < 2 && (i === 1 || i === w - 2)
       });
@@ -685,9 +590,7 @@ function createModernOffice(building, floors, widthUnits, materials) {
         x: i - (w - 1) / 2,
         y: 0.6 + f * 1.2,
         z: d / 2,
-        w: 0.95,
-        h: 1.1,
-        d: 0.9,
+        w: 0.95, h: 1.1, d: 0.9,
         material: edge ? materials[0] : materials[1],
         weakpoint: f < 2 && (i === 1 || i === w - 2)
       });
@@ -750,7 +653,6 @@ function createFortress(building, height, width, material) {
 }
 
 function createSanheyuan(building) {
-  // 主體
   for (let i = -3; i <= 3; i++) {
     for (let h = 0; h < 3; h++) {
       createChunk(building, {
@@ -764,7 +666,6 @@ function createSanheyuan(building) {
     }
   }
 
-  // 側翼
   for (let wing of [-5, 5]) {
     for (let i = -1; i <= 1; i++) {
       for (let h = 0; h < 3; h++) {
@@ -780,7 +681,6 @@ function createSanheyuan(building) {
     }
   }
 
-  // 屋頂瓦片
   for (let i = -3; i <= 3; i++) {
     createChunk(building, {
       x: i,
@@ -863,51 +763,38 @@ function createGlassTower(building, floors) {
 function recalcDestroyRatio() {
   let total = 0;
   let remain = 0;
-
   buildings.forEach(building => {
     building.chunks.forEach(chunk => {
       total += chunk.maxHp;
       remain += Math.max(chunk.hp, 0);
     });
   });
-
   state.totalHealth = Math.max(1, total);
   state.remainingHealth = Math.max(0, remain);
   state.destroyRatio = 1 - state.remainingHealth / state.totalHealth;
   destroyText.textContent = `${Math.round(state.destroyRatio * 100)}%`;
 }
 
-function getCurrentDifficulty() {
-  return difficulties[state.difficulty];
-}
-
 function updateWeakpointVisibility() {
-  const mode = getCurrentDifficulty().weakpointHint;
+  const mode = difficulties[state.difficulty].weakpointHint;
   buildings.forEach(building => {
     building.weakpoints.forEach(chunk => {
       if (!chunk.marker) return;
       chunk.marker.visible = false;
-      if (mode === "full") {
-        chunk.marker.visible = !chunk.destroyed;
+      if (mode === "full" && !chunk.destroyed) {
+        chunk.marker.visible = true;
       }
       if (mode === "soft" && !chunk.destroyed) {
         chunk.marker.material.color.setHex(0xffe89a);
         chunk.marker.material.opacity = 0.35;
         chunk.marker.material.transparent = true;
         chunk.marker.visible = true;
+        chunk.marker.scale.setScalar(0.8);
+      } else if (chunk.marker) {
+        chunk.marker.scale.setScalar(1.0);
       }
     });
   });
-
-  if (mode === "soft") {
-    weakpointMarkers.forEach(m => {
-      m.scale.setScalar(0.8);
-    });
-  } else {
-    weakpointMarkers.forEach(m => {
-      m.scale.setScalar(1.0);
-    });
-  }
 }
 
 function updateHUD() {
@@ -925,7 +812,6 @@ function updateAudioButtonText() {
 
 function updateAmmoBar() {
   ammoBar.innerHTML = "";
-
   Object.entries(ammoDefs).forEach(([key, def]) => {
     const card = document.createElement("button");
     card.className = "ammo-card";
@@ -954,9 +840,7 @@ function updateAmmoBar() {
 
 function updateBulletGuide() {
   bulletGuideContent.innerHTML = `
-    <p>難度說明：${difficultyRuleLabel[getCurrentDifficulty().weakpointHint]} / ${
-      getCurrentDifficulty().autoAim ? "有自動瞄準" : "無自動瞄準"
-    }</p>
+    <p>難度：${difficulties[state.difficulty].label} / ${difficulties[state.difficulty].autoAim ? "有自動瞄準" : "無自動瞄準"}</p>
     ${Object.entries(ammoDefs).map(([key, def]) => `
       <div class="guide-item">
         <h3>${def.label}</h3>
@@ -989,11 +873,10 @@ function setupGestureHandlers() {
   function setTargetTo(vec3, instant = false) {
     if (instant) {
       cameraTarget.copy(vec3);
-      applyCamera();
     } else {
       cameraTarget.lerp(vec3, 0.3);
-      applyCamera();
     }
+    applyCamera();
   }
 
   focusOnTurret = function(instant = false) {
@@ -1016,16 +899,11 @@ function setupGestureHandlers() {
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.running || state.paused) return;
-    dragState = {
-      x: e.clientX,
-      y: e.clientY,
-      active: true
-    };
+    dragState = { x: e.clientX, y: e.clientY, active: true };
   });
 
   canvas.addEventListener("pointermove", (e) => {
     if (!dragState?.active) return;
-
     const dx = e.clientX - dragState.x;
     const dy = e.clientY - dragState.y;
     dragState.x = e.clientX;
@@ -1090,15 +968,6 @@ function setupGestureHandlers() {
   };
 }
 
-let focusOnTurret = () => {};
-let focusOnBuildings = () => {};
-let updateCameraController = () => {};
-
-function updateOrientationGate() {
-  const landscape = window.innerWidth > window.innerHeight;
-  rotateOverlay.classList.toggle("visible", !landscape);
-}
-
 function raycastAimTarget() {
   if (!turret) return null;
 
@@ -1106,7 +975,7 @@ function raycastAimTarget() {
   const dir = new THREE.Vector3(1, 0, 0);
   dir.applyQuaternion(turret.barrel.getWorldQuaternion(new THREE.Quaternion())).normalize();
 
-  if (getCurrentDifficulty().autoAim) {
+  if (difficulties[state.difficulty].autoAim) {
     let best = null;
     let bestDist = Infinity;
 
@@ -1148,11 +1017,12 @@ function fireCurrentAmmo() {
   updateAmmoBar();
 
   const def = ammoDefs[ammo];
+  const colorObj = new THREE.Color(def.color);
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(def.radius, 12, 12),
     new THREE.MeshStandardMaterial({
-      color: new THREE.Color(def.color).getHex(),
-      emissive: new THREE.Color(def.color).getHex(),
+      color: colorObj,
+      emissive: colorObj,
       emissiveIntensity: 0.22,
       roughness: 0.4,
       metalness: 0.2
@@ -1200,19 +1070,15 @@ function destroyChunk(building, chunk) {
   chunk.destroyed = true;
   if (chunk.marker) chunk.marker.visible = false;
 
-  // 顆粒化瓦解：由下往上優先
   const pos = chunk.mesh.position.clone();
   const matDef = materialDefs[chunk.material];
   scene.remove(chunk.mesh);
 
   const pieces = 4 + Math.floor(Math.random() * 4);
-  for (let i = 0; i < pieces && debrisParticles.length < QUALITY.particleLimit; i++) {
+  for (let i = 0; i < pieces; i++) {
     const piece = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.24, 0.24),
-      new THREE.MeshStandardMaterial({
-        color: matDef.debrisColor,
-        roughness: 0.92
-      })
+      new THREE.MeshStandardMaterial({ color: matDef.debrisColor, roughness: 0.92 })
     );
     piece.position.copy(building.group.localToWorld(pos.clone()));
     piece.position.x += (Math.random() - 0.5) * 0.4;
@@ -1232,7 +1098,6 @@ function destroyChunk(building, chunk) {
     });
   }
 
-  // 由下往上逐步瓦解
   const lowerChunks = building.chunks.filter(other =>
     !other.destroyed &&
     other.mesh.position.y < pos.y + 1.0 &&
@@ -1266,7 +1131,7 @@ function spawnImpactEffect(pos, materialKey, radius) {
 
   debrisParticles.push({
     mesh: ring,
-    velocity: new THREE.Vector3(0, 0, 0),
+    velocity: new THREE.Vector3(),
     life: 0.25,
     isRing: true
   });
@@ -1331,16 +1196,6 @@ function updateDebris(dt) {
       debrisParticles.splice(i, 1);
     }
   }
-}
-
-function moveTurretYaw(delta) {
-  if (!turret) return;
-  turret.yaw += delta;
-}
-
-function moveTurretPitch(delta) {
-  if (!turret) return;
-  turret.pitch = THREE.MathUtils.clamp(turret.pitch + delta, -0.1, 0.65);
 }
 
 function animate() {
@@ -1426,7 +1281,6 @@ function showToast(text) {
   }, 1800);
 }
 
-/* 音效 / BGM */
 function ensureAudioStarted() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1484,22 +1338,22 @@ function scheduleTone(freq, time, duration, type, volume) {
   osc.type = type;
   osc.frequency.setValueAtTime(freq, time);
 
-  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.setValueAtTime(0, time);
   gain.gain.linearRampToValueAtTime(volume, time + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
   osc.connect(gain);
   gain.connect(musicGain);
   osc.start(time);
-  osc.stop(time + duration + 0.05);
+  osc.stop(time + duration + 0.04);
 }
 
 function scheduleKick(time, duration, volume) {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = "sine";
-  osc.frequency.setValueAtTime(110, time);
-  osc.frequency.exponentialRampToValueAtTime(42, time + duration);
+  osc.frequency.setValueAtTime(105, time);
+  osc.frequency.exponentialRampToValueAtTime(44, time + duration);
 
   gain.gain.setValueAtTime(volume, time);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
@@ -1566,7 +1420,6 @@ function playHitSfx(material, ammo) {
   oneShot(matBase * mod, 0.08, material === "metal" ? "square" : "triangle", 0.08);
 }
 
-/* 事件 */
 startBtn.addEventListener("click", () => startGame({ continueMode: false }));
 continueBtn.addEventListener("click", () => startGame({ continueMode: true }));
 guideBtn.addEventListener("click", openGuide);
@@ -1600,10 +1453,6 @@ musicBtn.addEventListener("click", () => {
   persistSave();
   updateAudioButtonText();
   if (musicGain) musicGain.gain.value = state.musicOn ? 0.12 : 0;
-  if (state.musicOn && musicStarted === false) {
-    startMusic();
-    musicStarted = true;
-  }
 });
 
 sfxBtn.addEventListener("click", () => {
@@ -1646,10 +1495,6 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") state.moveIntent.x = 1;
   if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") state.moveIntent.z = -1;
   if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") state.moveIntent.z = 1;
-  if (e.key === "q") moveTurretYaw(0.08);
-  if (e.key === "e") moveTurretYaw(-0.08);
-  if (e.key === "r") moveTurretPitch(0.04);
-  if (e.key === "f") moveTurretPitch(-0.04);
   if (e.key === " ") {
     e.preventDefault();
     fireCurrentAmmo();
